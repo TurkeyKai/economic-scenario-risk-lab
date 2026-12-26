@@ -81,3 +81,20 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - Nelson, C. R., & Siegel, A. F. (1987). *Parsimonious modeling of yield curves*. Journal of Business, 60(4), 473–489.
 - Svensson, L. E. O. (1994). *Estimating and interpreting forward interest rates: Sweden 1992–1994*. NBER Working Paper 4871.
 - Dickson, D. C. M., Hardy, M. R., & Waters, H. R. (2020). *Actuarial Mathematics for Life Contingent Risks* (3rd ed.). Cambridge University Press.
+
+
+---
+
+## Beginner-Friendly Step-by-Step Guide (EN + 中文详解)
+
+> **New to Economic Scenario Generators (ESG) & Life ALM? / 经济情景生成器与寿险 ALM 入门**
+
+1. **Step 1 — Fit Today's Yield Curve (`calibrate_nss`) (拟合今日收益率曲线)**  
+   We use **Nelson-Siegel-Svensson (NSS)** to fit a smooth curve through discrete government bond maturities (3M to 30Y), giving us discount factors $P(0, t)$ at any horizon.
+2. **Step 2 — Simulate Correlated Future Markets (`simulate_correlated_esg`) (模拟未来 20 年相关股债情景)**  
+   Using **Vasicek / CIR** short-rate dynamics coupled with equity returns via Cholesky decomposition, we generate 1,000+ realistic economic paths.
+3. **Step 3 — Stress-Test Life Insurance Solvency (`simulate_alm_solvency`) (寿险偿付能力压力测试)**  
+   We value a cohort of life policies using **Gompertz-Makeham mortality**, then project assets vs. death claims across all 1,000 paths to measure **20-Year Ruin Probability** and **99.5% Tail Shortfall**.
+   ```bash
+   PYTHONPATH=src python3 -m esg_lab --scenarios 1000 --seed 42 --report docs/sample_report.html
+   ```
