@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "economic-scenario-risk-lab"
+version = "1.0.0"
+description = "Economic Scenario Generator (ESG), Nelson-Siegel-Svensson yield curves, Vasicek/CIR short-rate models, life actuarial contingencies, and stochastic ALM solvency stress testing."
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Kai Teng", email = "632125398@qq.com"}]
+requires-python = ">=3.10"
+keywords = ["esg", "actuarial", "life-contingencies", "vasicek", "cir", "nelson-siegel-svensson", "alm", "quantitative-finance"]
+
+[project.scripts]
+esg-lab = "esg_lab.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
