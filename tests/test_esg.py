@@ -79,6 +79,17 @@ class TestESGLab(unittest.TestCase):
             self.assertTrue(out.exists())
             self.assertIn("<svg", html_doc)
 
+    def test_zcb_maturity_boundaries_and_annuity_monotonicity(self) -> None:
+        vas = VasicekParams(r0=0.04, a=0.3, b=0.045, sigma=0.01)
+        cir = CIRParams(r0=0.04, a=0.3, b=0.045, sigma=0.05)
+        self.assertAlmostEqual(vasicek_zcb_price(0.0, vas), 1.0, places=10)
+        self.assertAlmostEqual(cir_zcb_price(0.0, cir), 1.0, places=10)
+
+        life_low_i = LifeActuarialModel(interest_rate=0.03)
+        life_high_i = LifeActuarialModel(interest_rate=0.06)
+        self.assertGreater(life_low_i.life_annuity_due(40), life_high_i.life_annuity_due(40))
+        self.assertGreater(life_low_i.life_annuity_due(30), life_low_i.life_annuity_due(60))
+
 
 if __name__ == "__main__":
     unittest.main()
