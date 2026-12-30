@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+import json
 import math
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import MagicMock, patch
 
 from esg_lab import (
     CIRParams,
@@ -13,12 +15,14 @@ from esg_lab import (
     VasicekParams,
     calibrate_nss,
     cir_zcb_price,
+    generate_cro_esg_brief,
     generate_html_report,
     nss_discount_factor,
     simulate_alm_solvency,
     simulate_correlated_esg,
     vasicek_zcb_price,
 )
+from esg_lab.cli import main as cli_main
 
 
 class TestESGLab(unittest.TestCase):
@@ -89,6 +93,34 @@ class TestESGLab(unittest.TestCase):
         life_high_i = LifeActuarialModel(interest_rate=0.06)
         self.assertGreater(life_low_i.life_annuity_due(40), life_high_i.life_annuity_due(40))
         self.assertGreater(life_low_i.life_annuity_due(30), life_low_i.life_annuity_due(60))
+
+    def test_lm_studio_cro_brief_live_mock(self) -> None:
+        nss = calibrate_nss([0.5, 1.0, 2.0, 5.0, 10.0, 20.0], [0.043, 0.042, 0.041, 0.041, 0.044, 0.046])
+        esg = simulate_correlated_esg(VasicekParams(r0=0.043, a=0.25, b=0.042, sigma=0.012), horizon_years=5, steps_per_year=4, n_scenarios=100, seed=7)
+        alm = simulate_alm_solvency(esg, LifeActuarialModel(interest_rate=0.04), cohort_age=45)
+        fake_resp = MagicMock()
+        fake_resp.__enter__.return_value = fake_resp
+        fake_resp.read.return_value = json.dumps(
+            {"model": "qwen2.5-14b-instruct", "choices": [{"message": {"content": "CRO ALM memo: maintain duration match."}}]}
+        ).encode("utf-8")
+        with patch("urllib.request.urlopen", return_value=fake_resp):
+            review = generate_cro_esg_brief(nss, alm, base_url="http://localhost:1234/v1")
+        self.assertEqual(review.source, "lm_studio")
+        self.assertIn("duration match", review.brief)
+
+    def test_lm_studio_cro_brief_offline_fallback(self) -> None:
+        nss = calibrate_nss([0.5, 1.0, 2.0, 5.0, 10.0, 20.0], [0.043, 0.042, 0.041, 0.041, 0.044, 0.046])
+        esg = simulate_correlated_esg(VasicekParams(r0=0.043, a=0.25, b=0.042, sigma=0.012), horizon_years=5, steps_per_year=4, n_scenarios=100, seed=7)
+        alm = simulate_alm_solvency(esg, LifeActuarialModel(interest_rate=0.04), cohort_age=45)
+        with patch("urllib.request.urlopen", side_effect=OSError("offline")):
+            review = generate_cro_esg_brief(nss, alm, base_url="http://127.0.0.1:9/v1")
+        self.assertEqual(review.source, "offline_fallback")
+        self.assertIn("CRO ESG & ALM Solvency Brief", review.brief)
+
+    def test_cli_with_lm_studio_flag(self) -> None:
+        with patch("urllib.request.urlopen", side_effect=OSError("offline")):
+            rc = cli_main(["--scenarios", "120", "--horizon", "5", "--lm-studio"])
+        self.assertEqual(rc, 0)
 
 
 if __name__ == "__main__":
