@@ -6,6 +6,7 @@ import argparse
 from typing import Sequence
 
 from .life_actuarial import LifeActuarialModel, simulate_alm_solvency
+from .lm_studio import generate_cro_esg_brief
 from .report import generate_html_report
 from .short_rate import CIRParams, VasicekParams, cir_zcb_price, simulate_correlated_esg, vasicek_zcb_price
 from .yield_curve import calibrate_nss
@@ -21,6 +22,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--equity-weight", type=float, default=0.35)
     parser.add_argument("--seed", type=int, default=42)
     parser.add_argument("--report", type=str, default=None)
+    parser.add_argument("--lm-studio", action="store_true", help="Generate CRO ALM brief via local LM Studio")
+    parser.add_argument("--lm-studio-url", default="http://localhost:1234/v1")
+    parser.add_argument("--model", default="local-model")
     args = parser.parse_args(argv)
 
     # Illustrative sovereign spot yield curve (0.25y to 30y)
@@ -52,6 +56,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         f"ALM ({args.scenarios} sims) : Mean Surplus=${alm.mean_terminal_surplus:,.0f} | "
         f"Ruin Prob={alm.ruin_probability:.2%} | 99.5% Shortfall VaR=${alm.var_995_shortfall:,.0f}"
     )
+
+    if args.lm_studio:
+        review = generate_cro_esg_brief(nss, alm, base_url=args.lm_studio_url, model=args.model)
+        print(f"\n[{review.source} | {review.model}]\n{review.brief}")
 
     if args.report:
         generate_html_report(nss, esg, alm, output_path=args.report)
