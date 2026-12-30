@@ -6,6 +6,7 @@ from .life_actuarial import (
     LifeActuarialModel,
     simulate_alm_solvency,
 )
+from .lm_studio import CROESGReview, generate_cro_esg_brief
 from .report import generate_html_report
 from .short_rate import (
     CIRParams,
@@ -41,5 +42,7 @@ __all__ = [
     "LifeActuarialModel",
     "ALMResult",
     "simulate_alm_solvency",
+    "CROESGReview",
+    "generate_cro_esg_brief",
     "generate_html_report",
 ]
