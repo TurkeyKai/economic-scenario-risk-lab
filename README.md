@@ -22,6 +22,7 @@ Built by **Kai Teng** (Actuarial Science Specialist & Statistics/Math Minor, Uni
   - Full **commutation table** ($l_x, d_x, D_x, N_x, C_x, M_x$) and net single/level premiums for whole life ($A_x, P_x$), $n$-year term ($A_{x:\overline{n}|}^1$), endowment ($A_{x:\overline{n}|}$), and life annuities ($\ddot{a}_x$).
   - **Stochastic ALM Solvency Stress Testing**: projects insurer surplus across 1,000+ correlated market scenarios to estimate **ruin probability, 95%/99.5% shortfall VaR, and TVaR**.
 - **Standalone HTML Dashboard (`report.py`)**: Exports a zero-CDN interactive report featuring an SVG short-rate fan chart (5%/25%/50%/75%/95% bands) and NSS yield curve fit table (`docs/sample_report.html`).
+- **Local LM Studio CRO ESG & ALM Brief (`lm_studio.py`)**: Calls a local LM Studio server (`http://localhost:1234/v1/chat/completions`) via zero-dependency `urllib.request` to draft an executive Chief Risk Officer solvency & duration-hedging memo, with automatic offline deterministic fallback (`--lm-studio`).
 
 ---
 
@@ -96,5 +97,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 3. **Step 3 — Stress-Test Life Insurance Solvency (`simulate_alm_solvency`) (寿险偿付能力压力测试)**  
    We value a cohort of life policies using **Gompertz-Makeham mortality**, then project assets vs. death claims across all 1,000 paths to measure **20-Year Ruin Probability** and **99.5% Tail Shortfall**.
    ```bash
-   PYTHONPATH=src python3 -m esg_lab --scenarios 1000 --seed 42 --report docs/sample_report.html
+   PYTHONPATH=src python3 -m esg_lab --scenarios 1000 --seed 42 --lm-studio --report docs/sample_report.html
    ```
+4. **Step 4 — Generate a Local LM Studio CRO Brief (`--lm-studio`) (本地 LM Studio 首席风险官偿付能力简报)**  
+   Start LM Studio's local server on `http://localhost:1234/v1` and pass `--lm-studio` to turn NSS fit errors, ruin probability, and 99.5% shortfall TVaR into an executive ALM board brief (with automatic offline fallback when LM Studio is stopped).
